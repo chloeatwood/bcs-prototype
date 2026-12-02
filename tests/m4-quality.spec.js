@@ -105,3 +105,53 @@ test('K7 failed submit moves focus to the first invalid field', async ({ page })
   await page.getByRole('button', { name: 'Submit for review' }).click();
   await expect(page.getByLabel('Full name')).toBeFocused();
 });
+
+test('P15 bad links show a not-found message instead of a blank page', async ({ page }) => {
+  const cases = {
+    '/rooms/nope': 'Room not found', '/classes/nope': 'Class not found', '/packages/nope': 'Package not found',
+    '/confirmation/XXX': 'Booking not found', '/receipt/XXX': 'Receipt not found', '/donate/thanks/XXX': 'Gift not found',
+    '/volunteer/submitted/XXX': 'Application not found', '/no/such/page': 'Page not found', '/care/caregiver': 'Start your request first',
+  };
+  for (const [route, text] of Object.entries(cases)) {
+    await go(page, route);
+    await expect(body(page), route).toContainText(text);
+  }
+});
+
+test('P15 a brand-new account shows empty states with a next step on every list', async ({ page }) => {
+  await go(page, '/register');
+  await page.getByLabel('First name').fill('Nia');
+  await page.getByLabel('Last name').fill('New');
+  await page.getByLabel('Email').fill('nia@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('a-long-password');
+  await page.getByLabel('Confirm password').fill('a-long-password');
+  await page.getByRole('checkbox', { name: /I agree/ }).check();
+  await page.locator('main form button[type=submit]').click();
+  const empties = { bookings: 'No upcoming bookings.', rides: 'No rides yet.', care: 'No home care visits yet.', invoices: 'No paid bookings yet.', reminders: 'No reminders set.' };
+  for (const [tab, text] of Object.entries(empties)) {
+    await go(page, `/account?tab=${tab}`);
+    await expect(body(page)).toContainText(text);
+  }
+  await go(page, '/donate/history');
+  await expect(body(page)).toContainText('No gifts yet');
+});
+
+test('P16 every mocked feature shows a Mock badge', async ({ page }) => {
+  const mocked = ['/signin', '/register', '/forgot', '/donate/amount?mode=anon', '/volunteer/drive'];
+  for (const route of mocked) {
+    await go(page, route);
+    await expect(page.locator('main [data-mock]').first(), route).toBeVisible();
+  }
+  await expect(page.locator('footer [data-mock]')).toBeVisible();
+  await go(page, `/rooms/meeting/addons?date=${isoInDays(6)}&start=600&hours=2&guests=8&event=Other`);
+  await page.getByRole('button', { name: /Review & pay/ }).click();
+  await expect(page.locator('main [data-mock]')).toHaveCount(2); // payment + reminders
+  await page.goto('./#/signin');
+  await page.getByLabel('Email').fill('client@bcs.demo');
+  await page.getByLabel('Password').fill('demo1234');
+  await page.locator('main form button[type=submit]').click();
+  for (const tab of ['rides', 'care', 'reminders', 'invoices']) {
+    await go(page, `/account?tab=${tab}`);
+    await expect(page.locator('main [data-mock]').first(), tab).toBeVisible();
+  }
+});

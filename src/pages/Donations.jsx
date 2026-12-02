@@ -4,8 +4,7 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-
 import { useStore } from '../store.jsx';
 import { DECLINE_CARD, TEST_CARD, fmtDate, formatCardNumber, formatExpiry, isEmail, mockCharge, usd, validateCard, focusFirstError } from '../lib/util.js';
 import {
-  Alert, Button, Card, Choice, Columns, ConfirmNotice, DetailRow, Divider, Empty, Field, Note, Page, PageActions, Pill,
-} from '../ui/ui.jsx';
+  Alert, Button, Card, Choice, Columns, ConfirmNotice, DetailRow, Divider, Empty, Field, Note, Page, PageActions, Pill, Mock } from '../ui/ui.jsx';
 
 const FUNDS = [
   ['Where it’s needed most', 'Lets us direct your gift to the most urgent need.'],
@@ -108,7 +107,7 @@ export function DonateAmount() {
             {FUNDS.map(([name, desc]) => <Choice key={name} type="radio" name="fund" checked={fund === name} onChange={() => setFund(name)} title={name} desc={desc} />)}
             <Field label="In honor or memory of (optional)" value={honor} onChange={(e) => setHonor(e.target.value)} />
           </Card>
-          <Card title="Payment">
+          <Card title="Payment" actions={<Mock what="No card is charged; no payment gateway" />}>
             <div className="row"><Pill>Card</Pill><span className="small">Demo checkout — no real charge. Test card {TEST_CARD}; {formatCardNumber(DECLINE_CARD)} always declines.</span></div>
             {declined && <Alert>{declined}</Alert>}
             <Field label="Name on card" value={card.name} onChange={(e) => setCard({ ...card, name: e.target.value })} error={errors.cardName} />
@@ -139,7 +138,7 @@ export function DonateThanks() {
   return (
     <Page crumbs={[['Donations', '/donate'], ['Thank you']]} progress={{ steps: ['Giving option', 'Amount & payment', 'Receipt'], current: 2 }} title="Thank you for your gift" intro={`Reference ${d.ref}`}>
       <ConfirmNotice title={`Your ${usd(d.amount)} gift is complete`}>
-        A tax receipt has been sent to {d.receiptEmail}. (Demo: no email is sent.)
+        A tax receipt has been sent to {d.receiptEmail}. <Mock what="No email is actually sent" />
       </ConfirmNotice>
       <Columns
         aside={

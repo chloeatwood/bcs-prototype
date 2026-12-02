@@ -1,6 +1,6 @@
 // Shared building blocks. Each one matches a repeated block in the Figma file
 // (Section card, Detail row, Status pill, Form field, Choice, Helpful note, Action, ...).
-import { useEffect, useId, useRef } from 'react';
+import { Component, useEffect, useId, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { money } from '../lib/util.js';
 
@@ -243,3 +243,39 @@ export const Icon = ({ name, size = 24 }) => (
     {ICONS[name]}
   </svg>
 );
+
+/** P16: one consistent badge on every mocked feature, with the reason as a tooltip and for screen readers. */
+export const Mock = ({ what }) => (
+  <span className="pill pill--mock" title={what} aria-label={`Mock: ${what}`} data-mock>
+    Mock
+  </span>
+);
+
+/** P15: catches a crash in any page and shows a recovery message instead of a blank screen. */
+export class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  componentDidUpdate(prev) {
+    if (prev.resetKey !== this.props.resetKey && this.state.error) this.setState({ error: null });
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <main className="page" id="main" tabIndex={-1}>
+        <div className="page-intro">
+          <h2>Something went wrong</h2>
+          <p>This page hit an unexpected problem. Your other bookings are safe.</p>
+        </div>
+        <div className="row">
+          <a className="btn btn--primary" href="#/">Return to services</a>
+          <button type="button" className="btn" onClick={() => this.setState({ error: null })}>Try again</button>
+        </div>
+      </main>
+    );
+  }
+}

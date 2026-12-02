@@ -255,3 +255,4 @@ main:focus { outline: none; }
   .page { padding: 0; }
   .columns { display: block; }
 }
+.pill--mock { background: #fff3c4; border: 1px dashed #8a6d00; color: #5c4800; font-size: 12px; padding: 3px 8px; vertical-align: middle; }

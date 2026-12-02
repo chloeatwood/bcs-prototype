@@ -4,7 +4,7 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { CATERING, EQUIPMENT, ROOMS } from '../data/seed.js';
 import { useStore } from '../store.jsx';
 import { fmtDate, fmtTime, isEmail, required, todayISO, usd } from '../lib/util.js';
-import { Alert, Button, Card, DetailRow, Empty, Field, Note, Page, Pill, StatusPill } from '../ui/ui.jsx';
+import { Alert, Button, Card, DetailRow, Empty, Field, Note, Page, Pill, StatusPill, Mock } from '../ui/ui.jsx';
 import { TabLinks } from './Account.jsx';
 import { ROLE_NAMES } from './Volunteer.jsx';
 
@@ -68,7 +68,7 @@ export function Staff() {
                 <div className="row">
                   <Button primary small onClick={() => setAppStatus(a.ref, 'Approved')}>Approve</Button>
                   <Button small danger onClick={() => setAppStatus(a.ref, 'Rejected')}>Reject</Button>
-                  <span className="small">Screening checks are simulated in this prototype.</span>
+                  <Mock what="Background, licence and reference checks are not actually run" />
                 </div>
               )}
             </Card>
@@ -154,7 +154,7 @@ export function Staff() {
       )}
 
       {tab === 'refunds' && (
-        <Card title="Refund requests">
+        <Card title="Refund requests" actions={<Mock what="Approving a refund moves no money" />}>
           {refunds.length === 0 ? <Empty>No refund requests.</Empty> : (
             <table className="table">
               <thead><tr><th>Booking</th><th>Client</th><th>Amount</th><th>Status</th><th>Decision</th></tr></thead>

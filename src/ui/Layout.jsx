@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useStore } from '../store.jsx';
+import { ErrorBoundary, Mock } from './ui.jsx';
 
 export default function Layout() {
   const { user, logout, resetDemo } = useStore();
@@ -69,9 +70,11 @@ export default function Layout() {
           <h1>Best Community Service</h1>
         </div>
       </header>
-      <Outlet />
+      <ErrorBoundary resetKey={pathname}>
+        <Outlet />
+      </ErrorBoundary>
       <footer className="site-footer">
-        <span>Best Community Service · 100 Main Street · (515) 555-0100 · Demo prototype — all data is fake.</span>
+        <span>Best Community Service · 100 Main Street · (515) 555-0100 · Demo prototype — all data is fake. <Mock what="All data is fake and stored only in this browser" /></span>
         <button
           onClick={() => {
             resetDemo();

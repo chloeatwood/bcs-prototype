@@ -7,8 +7,7 @@ import {
   DECLINE_CARD, TEST_CARD, fmtDate, fmtTime, formatCardNumber, formatExpiry, isEmail, isPhone, mockCharge, money, required, usd, validateCard, focusFirstError,
 } from '../lib/util.js';
 import {
-  Alert, Button, Card, Check, Columns, ConfirmNotice, DetailRow, Divider, Empty, Field, Note, Page, PageActions, Pill, StatusPill,
-} from '../ui/ui.jsx';
+  Alert, Button, Card, Check, Columns, ConfirmNotice, DetailRow, Divider, Empty, Field, Note, Page, PageActions, Pill, StatusPill, Mock } from '../ui/ui.jsx';
 
 export function OrderSummary({ title, tag, date, start, timeLabel, items, total, footnote }) {
   return (
@@ -93,7 +92,7 @@ export function Checkout() {
             {!user && <p className="small">Have an account? <Link to="/signin?next=/checkout">Sign in</Link> to keep this booking in My account.</p>}
           </Card>
           {paid && (
-            <Card title="Payment">
+            <Card title="Payment" actions={<Mock what="No card is charged; no payment gateway" />}>
               <div className="row"><Pill>Card</Pill><span className="small">Demo checkout — no real charge. Test card {TEST_CARD}; {formatCardNumber(DECLINE_CARD)} always declines.</span></div>
               {declined && <Alert>{declined}</Alert>}
               <Field label="Name on card" value={card.name} onChange={(e) => setCard({ ...card, name: e.target.value })} error={errors.cardName} autoComplete="cc-name" />
@@ -105,7 +104,7 @@ export function Checkout() {
             </Card>
           )}
           {draft.date && (
-            <Card title="Reminders">
+            <Card title="Reminders" actions={<Mock what="No email or text message is sent" />}>
               <Check checked={reminder.on} onChange={(on) => setReminder({ ...reminder, on })}>Send me a reminder before this {draft.noun || 'booking'}.</Check>
               {reminder.on && (
                 <div className="form-row">
@@ -156,7 +155,8 @@ export function Confirmation() {
       <ConfirmNotice title={title} pending={waitlisted}>
         {waitlisted
           ? 'We’ll email you as soon as a place opens up. You won’t be charged unless you accept the place.'
-          : `A confirmation has been sent to ${b.contact?.email || 'your email'}. (Demo: no email is actually sent.)`}
+          : `A confirmation has been sent to ${b.contact?.email || 'your email'}. `}
+        {!waitlisted && <Mock what="No email is actually sent" />}
       </ConfirmNotice>
       <Columns
         aside={

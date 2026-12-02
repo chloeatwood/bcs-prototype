@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { DEMO_PASSWORD } from '../data/seed.js';
 import { useStore } from '../store.jsx';
 import { isEmail, isPhone, required, focusFirstError } from '../lib/util.js';
-import { Alert, Button, Card, Check, Columns, Field, Note, Page, PageActions } from '../ui/ui.jsx';
+import { Alert, Button, Card, Check, Columns, Field, Note, Page, PageActions, Mock } from '../ui/ui.jsx';
 
 const HOME_FOR_ROLE = { staff: '/staff', admin: '/admin' };
 
@@ -59,7 +59,7 @@ export function SignIn() {
         }
       >
         <form onSubmit={submit} noValidate className="stack">
-          <Card title="Sign in">
+          <Card title="Sign in" actions={<Mock what="Demo accounts only — no real authentication" />}>
             {failure && <Alert>{failure}</Alert>}
             <Field label="Email" type="email" autoComplete="email" value={form.email} error={errors.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             <Field label="Password" type="password" autoComplete="current-password" value={form.password} error={errors.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
@@ -113,7 +113,7 @@ export function Register() {
     <Page crumbs={donor ? [['Donations', '/donate'], ['Create account']] : [['Create account']]} title={donor ? 'Create your donor account' : 'Create your account'} intro="One account for bookings, donations and reminders.">
       <Columns aside={<Note>This is a demo. Your details are kept only in this browser and no email is sent.</Note>}>
         <form onSubmit={submit} noValidate className="stack">
-          <Card title="Your details">
+          <Card title="Your details" actions={<Mock what="The account is stored only in this browser" />}>
             {failure && <Alert>{failure}</Alert>}
             <div className="field">
               <span className="label">I mainly want to</span>
@@ -166,7 +166,7 @@ export function Forgot() {
   return (
     <Page crumbs={[['Sign in', '/signin'], ['Reset password']]} title="Reset your password">
       <form onSubmit={submit} noValidate className="stack" style={{ maxWidth: 824 }}>
-        <Card title="Get a reset link">
+        <Card title="Get a reset link" actions={<Mock what="No email is sent" />}>
           {sent ? (
             <Alert kind="ok">If an account exists for {email}, a reset link is on its way. (Demo: nothing was actually sent.)</Alert>
           ) : (

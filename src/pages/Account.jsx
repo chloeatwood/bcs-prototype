@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { fmtDate, fmtTime, todayISO, usd } from '../lib/util.js';
-import { Button, Card, DetailRow, Empty, Modal, Note, Page, Pill, StatusPill } from '../ui/ui.jsx';
+import { Button, Card, DetailRow, Empty, Modal, Note, Page, Pill, StatusPill, Mock } from '../ui/ui.jsx';
 import { ROLE_NAMES } from './Volunteer.jsx';
 
 const RIDE_FLOW = ['Requested', 'Confirmed', 'Completed'];
@@ -77,7 +77,7 @@ export function Account() {
         {tab === 'rides' && (() => {
           const rides = mine.filter((b) => b.type === 'ride' || b.type === 'shuttle' || b.meta?.destination || b.meta?.shuttle);
           return rides.length === 0 ? <Empty action={<Button primary to="/transport">Book a ride</Button>}>No rides yet.</Empty> : rides.map((b) => (
-            <Card key={b.ref} title={b.title}>
+            <Card key={b.ref} title={b.title} actions={<Mock what="Ride status is updated by staff in this demo; no live tracking" />}>
               <span className="small">{fmtDate(b.date)} · {b.ref}</span>
               <ol className="row" aria-label="Ride status" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                 {(b.status === 'Canceled' ? ['Requested', 'Canceled'] : RIDE_FLOW).map((s, i, arr) => {
@@ -97,7 +97,7 @@ export function Account() {
             <Card key={b.ref} title={`Visit · ${fmtDate(b.date)}`}>
               <div className="row"><StatusPill status={b.status} /><span className="small">{b.ref}</span></div>
               {b.rows.slice(0, 3).map(([l, v]) => <DetailRow key={l} label={l} value={v} />)}
-              {b.visitNote ? <Note>Caregiver’s note: {b.visitNote}</Note> : <p className="small">{upcoming(b) ? 'Your caregiver will add notes after the visit.' : 'No notes recorded.'}</p>}
+              {b.visitNote ? <Note>Caregiver’s note: {b.visitNote} <Mock what="Visit notes are seeded demo data" /></Note> : <p className="small">{upcoming(b) ? 'Your caregiver will add notes after the visit.' : 'No notes recorded.'}</p>}
               {upcoming(b) && <div><Button small danger onClick={() => setCancelRef(b.ref)}>Cancel visit</Button></div>}
             </Card>
           ));
@@ -106,7 +106,7 @@ export function Account() {
         {tab === 'invoices' && (() => {
           const inv = mine.filter((b) => b.total > 0 && b.payment);
           return (
-            <Card title="Invoices">
+            <Card title="Invoices" actions={<Mock what="Refunds are simulated; no money moves" />}>
               {inv.length === 0 ? <Empty>No paid bookings yet.</Empty> : (
                 <table className="table">
                   <thead><tr><th>Invoice</th><th>Service</th><th>Date</th><th>Amount</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
@@ -130,7 +130,7 @@ export function Account() {
         })()}
 
         {tab === 'reminders' && (
-          <Card title="Reminders">
+          <Card title="Reminders" actions={<Mock what="No email or text message is sent" />}>
             {mine.filter((b) => b.reminder && upcoming(b)).length === 0 ? <Empty>No reminders set. Tick “Send me a reminder” when you book.</Empty>
               : mine.filter((b) => b.reminder && upcoming(b)).map((b) => <DetailRow key={b.ref} label={`${b.title} · ${fmtDate(b.date)}`} value={`${b.reminder.channel}, ${b.reminder.timing}`} />)}
           </Card>

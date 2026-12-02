@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { CARE_SERVICES } from '../data/seed.js';
 import { useStore } from '../store.jsx';
 import { fmtDate, isEmail, isPhone, required, todayISO, focusFirstError } from '../lib/util.js';
-import { Button, Card, Check, Choice, Columns, ConfirmNotice, DetailRow, Field, Note, Page, PageActions, StatusPill } from '../ui/ui.jsx';
+import { Button, Card, Check, Choice, Columns, ConfirmNotice, DetailRow, Field, Note, Page, PageActions, StatusPill, Mock } from '../ui/ui.jsx';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const ROLE_NAMES = { teach: 'Class instructor', driver: 'Volunteer driver', care: 'Volunteer caregiver' };
@@ -80,7 +80,7 @@ function Shell({ role, title, intro, children, errors, onSubmit, f, setF, set, t
         <form noValidate onSubmit={onSubmit} className="stack">
           <ContactAndAvailability f={f} set={set} toggleIn={toggleIn} errors={errors} />
           {children}
-          <Card title="Screening consent">
+          <Card title="Screening consent" actions={<Mock what="Background and reference checks are not actually run" />}>
             <Check checked={f.consent} onChange={(consent) => setF({ ...f, consent })} error={errors.consent}>{consentText}</Check>
           </Card>
           <PageActions>
@@ -225,7 +225,7 @@ export function VolunteerSubmitted() {
   return (
     <Page crumbs={[['Volunteer', '/volunteer'], ['Submitted']]} title="Application received" intro={`Reference ${app.ref}`}>
       <ConfirmNotice pending title="Your volunteer request has been received">
-        Your {ROLE_NAMES[app.role].toLowerCase()} application is pending review. We’ll email {app.email} within 3–5 days. (Demo: no email is sent.)
+        Your {ROLE_NAMES[app.role].toLowerCase()} application is pending review. We’ll email {app.email} within 3–5 days. <Mock what="No email is sent; staff approve by hand in Staff tools" />
       </ConfirmNotice>
       <Columns aside={<Note>Once approved, your assignments will appear in My account.</Note>}>
         <Card title={ROLE_NAMES[app.role]}>
