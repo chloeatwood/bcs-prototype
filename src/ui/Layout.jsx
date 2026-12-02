@@ -7,11 +7,13 @@ import { ErrorBoundary, Mock } from './ui.jsx';
 export default function Layout() {
   const { user, logout, resetDemo } = useStore();
   const [q, setQ] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setMenuOpen(false); // close the phone menu after navigating
   }, [pathname]);
 
   const onSearch = (e) => {
@@ -35,7 +37,10 @@ export default function Layout() {
       <header className="site-header">
         <div className="site-header__bar">
           <Link className="site-header__brand" to="/">BCS</Link>
-          <nav className="site-nav" aria-label="Main">
+          <button type="button" className="menu-toggle btn btn--sm" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+          <nav className={`site-nav ${menuOpen ? 'site-nav--open' : ''}`} id="site-nav" aria-label="Main">
             <NavLink to="/" end>Home</NavLink>
             <NavLink to="/fees">Fees</NavLink>
             <NavLink to="/volunteer">Volunteer</NavLink>

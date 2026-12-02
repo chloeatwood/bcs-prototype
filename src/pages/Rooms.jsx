@@ -24,8 +24,7 @@ export function RoomListing() {
   return (
     <Page crumbs={[['Book a room']]} title="Book a room" intro={`${rooms.length} room${rooms.length === 1 ? '' : 's'} available${applied.date ? ` on ${fmtDate(applied.date)}` : ''}. Rooms are billed by the hour.`}>
       <form
-        className="card"
-        style={{ flexDirection: 'row', alignItems: 'flex-end', marginBottom: 24 }}
+        className="card filter-bar"
         onSubmit={(e) => {
           e.preventDefault();
           setParams({ date, ...(guests ? { guests } : {}) });

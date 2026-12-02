@@ -256,3 +256,55 @@ main:focus { outline: none; }
   .columns { display: block; }
 }
 .pill--mock { background: #fff3c4; border: 1px dashed #8a6d00; color: #5c4800; font-size: 12px; padding: 3px 8px; vertical-align: middle; }
+
+/* ---- Responsive layout (P17). Desktop follows the 1440px Figma frames; these breakpoints
+   stack the same components for tablets (≤900px) and phones (≤600px). ---- */
+.filter-bar { flex-direction: row; align-items: flex-end; margin-bottom: 24px; }
+.menu-toggle { display: none; }
+.spread { flex-wrap: wrap; }
+.detail-row { flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .site-header__bar { padding: 0 24px; }
+  .banner { padding: 24px 24px 36px; }
+  .page { padding: 24px 24px 0; }
+  .site-footer { padding: 24px; flex-direction: column; }
+  .columns, .columns--left { grid-template-columns: minmax(0, 1fr); }
+  .service-grid, .grid-3 { grid-template-columns: 1fr 1fr; }
+  .site-nav input { width: 140px; }
+  .table { display: block; overflow-x: auto; }
+}
+
+@media (max-width: 760px) {
+  .site-header__bar { height: auto; padding: 14px 16px; flex-wrap: wrap; }
+  .menu-toggle { display: inline-flex; }
+  .site-nav { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 12px; padding: 12px 0 4px; }
+  .site-nav--open { display: flex; }
+  .site-nav form { width: 100%; }
+  .site-nav input { width: 100%; flex: 1; }
+  .site-nav a, .site-nav .link-btn { padding: 6px 0; text-align: left; }
+}
+
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  .banner { padding: 16px 16px 24px; }
+  .banner h1 { font-size: 24px; }
+  .page { padding: 16px 16px 0; }
+  .page-intro h2 { font-size: 24px; }
+  .service-nav { flex-direction: column; gap: 6px; }
+  .service-grid, .grid-2, .grid-3, .form-row, .form-row--3 { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 16px; gap: 14px; }
+  .card h3 { font-size: 19px; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .page-actions { flex-direction: column-reverse; }
+  .page-actions .btn, .page-actions > .row, .page-actions > .row .btn { width: 100%; }
+  .confirm-notice { padding: 16px; }
+  .cal { padding: 10px; }
+  .cal__grid { gap: 2px; }
+  .cal__day { height: 40px; font-size: 14px; }
+  .choice { padding: 12px; gap: 10px; }
+  .modal { padding: 18px; }
+  .site-footer { padding: 16px; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .tabs a { white-space: nowrap; }
+}

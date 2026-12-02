@@ -155,3 +155,44 @@ test('P16 every mocked feature shows a Mock badge', async ({ page }) => {
     await expect(page.locator('main [data-mock]').first(), tab).toBeVisible();
   }
 });
+
+test.describe('P17 phone layout (390×844)', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('no sideways scrolling on the main screens', async ({ page }) => {
+    const routes = ['/', '/rooms', '/rooms/meeting', `/rooms/meeting/addons?date=${isoInDays(6)}&start=600&hours=2&guests=8&event=Other`,
+      '/classes', '/transport/ride', '/transport/shuttle', '/care/request', '/donate', '/donate/amount?mode=anon', '/packages/event', '/fees', '/signin'];
+    for (const route of routes) {
+      await go(page, route);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, route).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('menu button opens the navigation; main journey completes on a phone', async ({ page }) => {
+    await go(page, '/');
+    await expect(page.getByRole('link', { name: 'Fees' })).toBeHidden();
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('link', { name: 'Fees' })).toBeVisible();
+    await page.getByRole('link', { name: 'Fees' }).click();
+    await expect(page.getByRole('link', { name: 'Fees' })).toBeHidden(); // closes after navigating
+
+    await go(page, '/rooms/meeting');
+    await page.getByRole('button', { name: 'Team meetings' }).click();
+    await page.locator('.cal__day:not([aria-disabled="true"])').nth(5).click();
+    await page.getByLabel('Guests').fill('6');
+    await page.getByRole('button', { name: 'Continue to add-ons' }).click();
+    await page.getByRole('button', { name: /Review & pay/ }).click();
+    await page.getByLabel('Full name').fill('Pat Phone');
+    await page.getByLabel('Phone').fill('5155550123');
+    await page.getByLabel('Email for confirmation').fill('pat@example.com');
+    await page.getByLabel('Name on card').fill('Pat Phone');
+    await page.getByLabel('Card number').fill('4242424242424242');
+    await page.getByLabel('Expiry').fill('1230');
+    await page.getByLabel('Security code').fill('123');
+    await page.getByRole('checkbox', { name: /I agree to the BCS terms/ }).check();
+    await page.locator('main form button[type=submit]').click();
+    await expect(body(page)).toContainText('Your room is reserved');
+    await page.screenshot({ path: 'test-results/phone-confirmation.png', fullPage: true });
+  });
+});
