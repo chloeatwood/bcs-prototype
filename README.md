@@ -8,9 +8,20 @@ A clickable React + Vite build of the BCS website, based on the team's Figma pro
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # static site in dist/ (open with: npm run preview)
+npm run check      # lint + build + all end-to-end tests (first time: npx playwright install chromium)
 ```
 
 Requires Node 18+.
+
+## Docs
+
+- `docs/scope.md`: scope summary, approved decisions, deviations and items that are estimated only.
+- `docs/plan.md`: work packages, milestones, stack and definition of done.
+- `docs/traceability.md`: requirement → WBS → screen → test → status.
+- `docs/acceptance-walkthrough.md`: script for the customer demo.
+- `docs/source/`: unchanged copies of the scope and narrative PDFs.
+
+Tests live in `tests/`, grouped by milestone (M1–M4). Every use case has one success test and one alternate test.
 
 ## Demo accounts
 
@@ -56,6 +67,8 @@ Any other 16-digit number passes the format check and is approved.
 - **Volunteer screening:** staff approve or reject by hand.
 - **Visit notes and ride status history:** come from the seeded demo data.
 
+Every mocked feature shows a yellow **Mock** badge.
+
 Data is kept in the browser's localStorage, so a refresh keeps your demo. **Reset demo data** in the footer restores the starting state. All dates are relative to today, so the demo never shows past dates.
 
 ## Decisions from the team's answers
@@ -71,7 +84,9 @@ Data is kept in the browser's localStorage, so a refresh keeps your demo. **Rese
   - From WBS 5.2: Care + Transport.
 - **Volunteer sign-up:** role-specific forms only (teach, drive, care).
 - **Roles:** client, donor, volunteer, staff, admin (WBS 6.1.2). Staff and admin get their own screens.
-- **Spanish and mobile layouts:** out of scope.
+- **Spanish:** out of scope.
+- **Mobile:** a basic responsive layout for tablets and phones, with a Menu button on narrow screens.
+- **Hosting:** none; demo locally.
 
 ## Added beyond the Figma frames
 
@@ -113,7 +128,14 @@ Data is kept in the browser's localStorage, so a refresh keeps your demo. **Rese
 - Reports.
 - Donation records.
 
-**States across the site:** error, validation, payment-declined, loading and empty states.
+**States across the site:** error, validation, payment-declined, loading and empty states, plus a crash fallback page.
+
+**Keyboard access:**
+- a skip link;
+- visible focus outlines;
+- focus stays inside popups;
+- an arrow-key calendar;
+- focus moves to the first error after a failed submit.
 
 ## Fixed from the Figma wireframe
 
