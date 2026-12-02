@@ -26,7 +26,7 @@ export const isoInDays = (n) => {
 };
 
 /** Click the nth selectable day in the visible calendar. */
-export const pickDay = (page, nth = 0) => page.locator('.cal__day:not([disabled])').nth(nth).click();
+export const pickDay = (page, nth = 0) => page.locator('.cal__day:not([aria-disabled="true"])').nth(nth).click();
 
 export async function fillCheckout(page, card = '4242424242424242') {
   await page.getByLabel('Full name').fill('Test Person');
@@ -49,4 +49,19 @@ export async function signIn(page, email) {
   await page.getByLabel('Password').fill('demo1234');
   await submit(page);
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+}
+
+/** Keyboard only: press Tab (or Shift+Tab) until the focused element's name matches. */
+export async function tabTo(page, pattern, { back = false, max = 120 } = {}) {
+  for (let i = 0; i < max; i++) {
+    await page.keyboard.press(back ? 'Shift+Tab' : 'Tab');
+    const name = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el) return '';
+      const label = el.labels?.[0]?.innerText || '';
+      return `${el.getAttribute('aria-label') || ''} ${label} ${el.innerText || ''}`.trim();
+    });
+    if (pattern.test(name)) return name;
+  }
+  throw new Error(`Could not reach ${pattern} with the keyboard`);
 }

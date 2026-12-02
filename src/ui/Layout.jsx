@@ -20,7 +20,17 @@ export default function Layout() {
 
   return (
     <>
-      <a className="sr-only" href="#main">Skip to content</a>
+      <a
+        className="sr-only skip-link"
+        href="#main"
+        onClick={(e) => {
+          // HashRouter owns the URL hash, so move focus by hand instead of following the anchor.
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <header className="site-header">
         <div className="site-header__bar">
           <Link className="site-header__brand" to="/">BCS</Link>

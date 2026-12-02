@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CATERING, CATERING_LEAD_DAYS, CLEANING, EQUIPMENT, ROOMS, ROOM_HOURS } from '../data/seed.js';
 import { useStore } from '../store.jsx';
 import { equipmentLeft, roomConflict, roomFullyBooked } from '../lib/availability.js';
-import { addDays, daysFromToday, fmtDate, fmtRange, fmtTime, money, todayISO, usd } from '../lib/util.js';
+import { addDays, daysFromToday, fmtDate, fmtRange, fmtTime, money, todayISO, usd, focusFirstError } from '../lib/util.js';
 import Calendar from '../ui/Calendar.jsx';
 import {
   Alert, Button, Card, Choice, Columns, DetailRow, Divider, Empty, FeePill, Field, Modal, Note, Page, PageActions, Pill, Stepper,
@@ -84,7 +84,7 @@ export function RoomDetails() {
   const valid = !errors.date && !errors.guests && !errors.event && !conflict;
   const go = () => {
     setTouched(true);
-    if (!valid) return;
+    if (!valid) return focusFirstError();
     navigate(`/rooms/${room.id}/addons?${new URLSearchParams({ date, start, hours, guests: g, event })}`);
   };
 

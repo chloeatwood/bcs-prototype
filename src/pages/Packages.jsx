@@ -5,7 +5,7 @@ import { CAREGIVERS, CARE_SERVICES, PACKAGES, ROOMS, SHUTTLE_STOPS, SHUTTLE_TIME
 import { useStore } from '../store.jsx';
 import { caregiverAvailable, roomConflict, roomFullyBooked, shuttleSeatsLeft } from '../lib/availability.js';
 import { CATERING_LEAD_DAYS } from '../data/seed.js';
-import { daysFromToday, fmtDate, fmtRange, fmtTime, money, required, usd, weekday } from '../lib/util.js';
+import { daysFromToday, fmtDate, fmtRange, fmtTime, money, required, usd, weekday, focusFirstError } from '../lib/util.js';
 import Calendar from '../ui/Calendar.jsx';
 import { Alert, Button, Card, Choice, Columns, DetailRow, Divider, FeePill, Field, Note, Page, PageActions, Pill } from '../ui/ui.jsx';
 import { AddOnSections, START_TIMES, addonItems, addonRows, defaultAddons } from './Rooms.jsx';
@@ -82,7 +82,7 @@ function RoomShuttle({ pkg }) {
   const items = [{ label: `${room.name} · 2 h × ${usd(rate)}`, amount: rate * 2 }, { label: `Shuttle round trip · ${people} seats`, amount: 0 }];
   const go = () => {
     setTouched(true);
-    if (errors.date || errors.people || conflict) return;
+    if (errors.date || errors.people || conflict) return focusFirstError();
     setDraft(draftBase(pkg, {
       date, start, timeLabel: fmtRange(start, 2),
       rows: [['Room', `${room.name} · ${fmtRange(start, 2)}`], ['People', String(people)], ['Shuttle out', `${fmtTime(out)} from ${stop}`], ['Shuttle back', `${fmtTime(back)} to ${stop}`]],
@@ -140,7 +140,7 @@ function ClassesShuttle({ pkg }) {
   const items = c ? [{ label: fee ? `${c.name} · ${places} × ${usd(fee)}` : `${c.name} · ${places} place${places > 1 ? 's' : ''}`, amount: fee * places }, { label: `Shuttle round trip · ${places} seats`, amount: 0 }] : [];
   const go = () => {
     setTouched(true);
-    if (err) return;
+    if (err) return focusFirstError();
     setDraft(draftBase(pkg, {
       date: c.date, start: c.start, timeLabel: fmtRange(c.start, c.hours),
       rows: [['Class', `${c.name} · ${fmtRange(c.start, c.hours)}`], ['Location', c.location], ['Places', String(places)], ['Shuttle out', `${fmtTime(out)} from ${stop}`], ['Shuttle back', `${fmtTime(back)} to ${stop}`]],
@@ -199,7 +199,7 @@ function EventPackage({ pkg }) {
   };
   const go = () => {
     setTouched(true);
-    if (Object.values(errors).some(Boolean) || conflict) return;
+    if (Object.values(errors).some(Boolean) || conflict) return focusFirstError();
     setDraft(draftBase(pkg, {
       date, start, timeLabel: fmtRange(start, hours),
       rows: [['Venue', room.name], ['Event', event], ['Time', fmtRange(start, hours)], ['Guests', String(guests)], ...addonRows(eff)],
@@ -269,7 +269,7 @@ function CareTransport({ pkg }) {
   };
   const go = () => {
     setTouched(true);
-    if (Object.values(errors).some(Boolean)) return;
+    if (Object.values(errors).some(Boolean)) return focusFirstError();
     const caregiver = CAREGIVERS.find((c) => c.id === cg);
     setDraft(draftBase(pkg, {
       date, start, timeLabel: fmtRange(start, hours),

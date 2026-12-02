@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStore } from '../store.jsx';
-import { DECLINE_CARD, TEST_CARD, fmtDate, formatCardNumber, formatExpiry, isEmail, mockCharge, usd, validateCard } from '../lib/util.js';
+import { DECLINE_CARD, TEST_CARD, fmtDate, formatCardNumber, formatExpiry, isEmail, mockCharge, usd, validateCard, focusFirstError } from '../lib/util.js';
 import {
   Alert, Button, Card, Choice, Columns, ConfirmNotice, DetailRow, Divider, Empty, Field, Note, Page, PageActions, Pill,
 } from '../ui/ui.jsx';
@@ -58,7 +58,7 @@ export function DonateAmount() {
     if (anonymous && frequency === 'monthly') errs.frequency = 'Monthly gifts need a donor account so you can manage them.';
     setErrors(errs);
     setDeclined('');
-    if (Object.keys(errs).length) return;
+    if (Object.keys(errs).length) return focusFirstError();
     setPaying(true);
     const res = await mockCharge(card, value);
     setPaying(false);

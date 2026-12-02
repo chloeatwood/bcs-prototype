@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../store.jsx';
-import { fmtDate, fmtRange, money, usd } from '../lib/util.js';
+import { fmtDate, fmtRange, money, usd, focusFirstError } from '../lib/util.js';
 import Calendar from '../ui/Calendar.jsx';
 import { Button, Card, Columns, DetailRow, Divider, Empty, FeePill, Field, Note, Page, PageActions, Pill } from '../ui/ui.jsx';
 
@@ -75,7 +75,7 @@ export function ClassDetails() {
 
   const go = () => {
     setTouched(true);
-    if (placesError || !ack) return;
+    if (placesError || !ack) return focusFirstError();
     setDraft({
       type: full ? 'waitlist' : 'class', refType: full ? 'waitlist' : 'class', status: full ? 'Waitlisted' : 'Confirmed',
       title: c.name, date: c.date, start: c.start, timeLabel: fmtRange(c.start, c.hours), noun: 'class',

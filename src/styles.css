@@ -142,9 +142,11 @@ p { margin: 0; }
   background: var(--surface); padding: 12px 14px; font-size: 15px; width: 100%;
 }
 .field textarea { min-height: 94px; resize: vertical; }
-.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible, .btn:focus-visible, .choice:focus-within, a:focus-visible {
-  outline: 3px solid var(--blue-border); outline-offset: 2px;
-}
+/* Keyboard focus (K2): every interactive element gets a visible ring (#5b4f8a is 7:1 on the page). */
+:focus-visible { outline: 3px solid #5b4f8a; outline-offset: 2px; }
+.choice:focus-within { outline: 3px solid #5b4f8a; outline-offset: 2px; }
+.choice input:focus-visible { outline: none; }
+main:focus { outline: none; }
 .field--error input, .field--error select, .field--error textarea { border-color: var(--error); border-width: 2px; }
 .field__error { color: var(--error); font-size: 13px; font-weight: 600; }
 .field__hint { font-size: 13px; }
@@ -217,10 +219,10 @@ p { margin: 0; }
 .cal__day {
   height: 40px; border-radius: 8px; border: 1px solid transparent; background: none; cursor: pointer; font-size: 15px; font-weight: 600;
 }
-.cal__day:hover:not(:disabled) { border-color: var(--blue-border); }
+.cal__day:hover:not([aria-disabled="true"]) { border-color: var(--blue-border); }
 .cal__day--avail { background: #eef9ff; }
 .cal__day--selected { background: var(--ink) !important; color: #fff; }
-.cal__day:disabled { color: #b9b0a8; cursor: not-allowed; text-decoration: line-through; }
+.cal__day[aria-disabled="true"] { color: #8f857c; cursor: not-allowed; text-decoration: line-through; }
 .cal__legend { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; }
 .cal__legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 
@@ -245,6 +247,8 @@ p { margin: 0; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Skip link (K1): hidden until it receives keyboard focus. */
+.skip-link:focus { position: fixed; top: 8px; left: 8px; width: auto; height: auto; clip: auto; z-index: 100; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; }
 
 @media print {
   .site-header, .site-footer, .no-print, .service-nav { display: none !important; }

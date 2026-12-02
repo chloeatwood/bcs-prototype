@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { DEMO_PASSWORD } from '../data/seed.js';
 import { useStore } from '../store.jsx';
-import { isEmail, isPhone, required } from '../lib/util.js';
+import { isEmail, isPhone, required, focusFirstError } from '../lib/util.js';
 import { Alert, Button, Card, Check, Columns, Field, Note, Page, PageActions } from '../ui/ui.jsx';
 
 const HOME_FOR_ROLE = { staff: '/staff', admin: '/admin' };
@@ -25,7 +25,7 @@ export function SignIn() {
     if (!required(form.password)) errs.password = 'Enter your password.';
     setErrors(errs);
     setFailure('');
-    if (Object.keys(errs).length) return;
+    if (Object.keys(errs).length) return focusFirstError();
     const res = login(form.email, form.password);
     if (!res.ok) return setFailure(res.message);
     navigate(next || HOME_FOR_ROLE[res.user.role] || '/account');
@@ -103,7 +103,7 @@ export function Register() {
     if (form.confirm !== form.password) errs.confirm = 'Passwords don’t match.';
     if (!form.terms) errs.terms = 'You need to accept the terms to create an account.';
     setErrors(errs);
-    if (Object.keys(errs).length) return;
+    if (Object.keys(errs).length) return focusFirstError();
     const res = register({ name: `${form.first.trim()} ${form.last.trim()}`, email: form.email, phone: form.phone, password: form.password, role: form.role });
     if (!res.ok) return setFailure(res.message);
     navigate(next || '/account');
@@ -155,7 +155,10 @@ export function Forgot() {
   const [sent, setSent] = useState(false);
   const submit = (e) => {
     e.preventDefault();
-    if (!isEmail(email)) return setError('Enter a valid email address.');
+    if (!isEmail(email)) {
+      setError('Enter a valid email address.');
+      return focusFirstError();
+    }
     setError('');
     requestPasswordReset(email);
     setSent(true);

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import {
-  DECLINE_CARD, TEST_CARD, fmtDate, fmtTime, formatCardNumber, formatExpiry, isEmail, isPhone, mockCharge, money, required, usd, validateCard,
+  DECLINE_CARD, TEST_CARD, fmtDate, fmtTime, formatCardNumber, formatExpiry, isEmail, isPhone, mockCharge, money, required, usd, validateCard, focusFirstError,
 } from '../lib/util.js';
 import {
   Alert, Button, Card, Check, Columns, ConfirmNotice, DetailRow, Divider, Empty, Field, Note, Page, PageActions, Pill, StatusPill,
@@ -54,7 +54,7 @@ export function Checkout() {
     if (!terms) errs.terms = 'Please accept the terms to continue.';
     setErrors(errs);
     setDeclined('');
-    if (Object.keys(errs).length) return;
+    if (Object.keys(errs).length) return focusFirstError();
     let payment = null;
     if (paid) {
       setPaying(true);

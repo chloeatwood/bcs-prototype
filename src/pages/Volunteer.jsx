@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CARE_SERVICES } from '../data/seed.js';
 import { useStore } from '../store.jsx';
-import { fmtDate, isEmail, isPhone, required, todayISO } from '../lib/util.js';
+import { fmtDate, isEmail, isPhone, required, todayISO, focusFirstError } from '../lib/util.js';
 import { Button, Card, Check, Choice, Columns, ConfirmNotice, DetailRow, Field, Note, Page, PageActions, StatusPill } from '../ui/ui.jsx';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -99,7 +99,7 @@ const useSubmit = (role, f, errors, setShow, details) => {
   return (e) => {
     e.preventDefault();
     setShow(true);
-    if (Object.values(errors).some(Boolean)) return;
+    if (Object.values(errors).some(Boolean)) return focusFirstError();
     const ref = submitVolunteer({
       role, name: f.name, email: f.email, phone: f.phone,
       details: [['Availability', `${f.days.join(', ')} · ${f.timeOfDay}`], ...details()],

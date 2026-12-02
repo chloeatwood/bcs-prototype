@@ -94,3 +94,22 @@ export const formatExpiry = (v) => {
   const d = v.replace(/\D/g, '').slice(0, 4);
   return d.length > 2 ? `${d.slice(0, 2)} / ${d.slice(2)}` : d;
 };
+
+/**
+ * Keyboard/screen-reader support (K7): after a failed submit, move focus to the first
+ * invalid field so its error message is read out. Falls back to the first error message.
+ */
+export function focusFirstError() {
+  requestAnimationFrame(() => {
+    const field = document.querySelector('main [aria-invalid="true"]');
+    if (field) {
+      field.focus();
+      return;
+    }
+    const msg = document.querySelector('main .field__error, main .alert--error');
+    if (msg) {
+      msg.setAttribute('tabindex', '-1');
+      msg.focus();
+    }
+  });
+}

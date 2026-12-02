@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CAREGIVERS, CARE_SERVICES } from '../data/seed.js';
 import { useStore } from '../store.jsx';
 import { anyCaregiverFree, caregiverAvailable } from '../lib/availability.js';
-import { fmtDate, fmtRange, fmtTime, nowMinutes, required, todayISO, usd } from '../lib/util.js';
+import { fmtDate, fmtRange, fmtTime, nowMinutes, required, todayISO, usd, focusFirstError } from '../lib/util.js';
 import Calendar from '../ui/Calendar.jsx';
 import { Alert, Button, Card, Choice, Columns, DetailRow, Divider, Empty, FeePill, Field, Note, Page, PageActions, Pill } from '../ui/ui.jsx';
 
@@ -60,7 +60,7 @@ export function CareRequest() {
   const toggle = (id) => setF({ ...f, tasks: f.tasks.includes(id) ? f.tasks.filter((t) => t !== id) : [...f.tasks, id] });
   const go = () => {
     setTouched(true);
-    if (!valid) return;
+    if (!valid) return focusFirstError();
     navigate(`/care/caregiver?${new URLSearchParams({ ...f, tasks: f.tasks.join(',') })}`);
   };
 

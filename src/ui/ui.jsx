@@ -9,7 +9,7 @@ export function Page({ crumbs = [], progress, title, intro, children }) {
     if (title) document.title = `${title} · Best Community Service`;
   }, [title]);
   return (
-    <main className="page" id="main">
+    <main className="page" id="main" tabIndex={-1}>
       {(crumbs.length > 0 || progress) && (
         <div className="service-nav">
           <nav className="breadcrumb" aria-label="Breadcrumb">
@@ -160,16 +160,35 @@ export const ConfirmNotice = ({ title, children, pending }) => (
 
 export function Modal({ title, onClose, children, footer }) {
   const ref = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  // Runs once per opening. (Depending on onClose would re-run on every render and steal focus.)
   useEffect(() => {
+    const onClose = () => closeRef.current();
     const prev = document.activeElement;
     ref.current?.focus();
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    // Focus trap (K4): Tab and Shift+Tab cycle inside the dialog; Escape closes it.
+    const onKey = (e) => {
+      if (e.key === 'Escape') return onClose();
+      if (e.key !== 'Tab' || !ref.current) return;
+      const items = [...ref.current.querySelectorAll('button:not([disabled]), input:not([disabled]), select, textarea, a[href], [tabindex="0"]')];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
       prev?.focus?.();
     };
-  }, [onClose]);
+  }, []);
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>

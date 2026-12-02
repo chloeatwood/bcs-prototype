@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { SHUTTLE_STOPS, SHUTTLE_TIMES } from '../data/seed.js';
 import { useStore } from '../store.jsx';
 import { shuttleSeatsLeft } from '../lib/availability.js';
-import { fmtDate, fmtTime, nowMinutes, required, todayISO, usd, weekday } from '../lib/util.js';
+import { fmtDate, fmtTime, nowMinutes, required, todayISO, usd, weekday, focusFirstError } from '../lib/util.js';
 import Calendar from '../ui/Calendar.jsx';
 import { Alert, Button, Card, Check, Choice, Columns, DetailRow, Divider, FeePill, Field, Note, Page, PageActions, Pill } from '../ui/ui.jsx';
 
@@ -61,7 +61,7 @@ export function RideRequest() {
   const valid = Object.values(errors).every((e) => !e);
   const go = () => {
     setTouched(true);
-    if (!valid) return;
+    if (!valid) return focusFirstError();
     const access = [f.aid !== 'None' && f.aid, f.stepFree && 'Step-free vehicle'].filter(Boolean).join(', ') || 'None';
     setDraft({
       type: 'ride', title: 'On-demand ride', date: effDate, start: effTime, noun: 'ride',
@@ -151,7 +151,7 @@ export function ShuttleTimetable() {
   };
   const go = () => {
     setTouched(true);
-    if (Object.values(errors).some(Boolean)) return;
+    if (Object.values(errors).some(Boolean)) return focusFirstError();
     const legs = [{ date, time, seats }, ...(ret ? [{ date, time: Number(ret), seats }] : [])];
     setDraft({
       type: 'shuttle', title: 'Neighborhood shuttle', date, start: time, noun: 'shuttle trip',
